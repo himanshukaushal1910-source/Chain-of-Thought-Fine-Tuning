@@ -1,0 +1,87 @@
+# ============================================================
+# Qwen2.5-3B Chain-of-Thought Math Fine-tuning Configuration
+# ============================================================
+
+model:
+  base_model: "unsloth/Qwen2.5-3B-Instruct"   # Unsloth-optimised checkpoint
+  max_seq_length: 2048                          # Max tokens per sample
+  dtype: null                                   # null = auto-detect (bf16 on Ampere+)
+  load_in_4bit: true                            # QLoRA 4-bit quantisation
+  trust_remote_code: true
+
+lora:
+  r: 16                        # LoRA rank
+  lora_alpha: 32               # Alpha = 2 * r (standard heuristic)
+  lora_dropout: 0.05
+  bias: "none"
+  use_gradient_checkpointing: "unsloth"   # Unsloth's memory-efficient GC
+  random_state: 42
+  use_rslora: false            # Rank-stabilised LoRA (set true to experiment)
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+dataset:
+  name: "gsm8k"
+  split_name: "main"
+  train_split: "train"
+  test_split: "test"
+  max_samples: null            # null = use full dataset (~7.5k train / 1.3k test)
+  seed: 42
+
+prompt:
+  system_message: >
+    You are a helpful math tutor. Solve the problem step by step,
+    showing your full reasoning before giving the final answer.
+    Always end with: "The answer is <number>."
+  cot_prefix: "Let me solve this step by step."
+
+training:
+  output_dir: "./outputs/qwen-cot-gsm8k"
+  num_train_epochs: 3
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 4       # Effective batch = 2*4 = 8
+  warmup_steps: 100
+  learning_rate: 2.0e-4
+  weight_decay: 0.01
+  lr_scheduler_type: "cosine"
+  optim: "adamw_8bit"                  # Unsloth 8-bit Adam
+  fp16: false
+  bf16: true                           # Set false on older GPUs (V100 etc.)
+  logging_steps: 25
+  eval_steps: 200
+  save_steps: 200
+  save_total_limit: 3
+  load_best_model_at_end: true
+  metric_for_best_model: "eval_loss"
+  greater_is_better: false
+  report_to: "wandb"                   # "none" to disable W&B
+  run_name: "qwen2.5-3b-cot-gsm8k"
+  dataloader_num_workers: 4
+  remove_unused_columns: true
+  max_grad_norm: 1.0
+  seed: 42
+  packing: false                        # SFTTrainer sample packing
+
+hub:
+  push_to_hub: true
+  hub_model_id: ""           # Set via CLI or .env: "your-username/qwen2.5-3b-cot-gsm8k"
+  hub_strategy: "every_save"
+  private: false
+
+wandb:
+  project: "qwen-cot-math"
+  entity: ""                 # Your W&B username/team; leave blank for personal
+
+evaluation:
+  num_beams: 1               # Greedy decoding for speed
+  max_new_tokens: 512
+  temperature: 0.0
+  do_sample: false
+  num_eval_problems: 50      # Problems used in compare_models evaluation

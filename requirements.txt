@@ -1,0 +1,43 @@
+# ============================================================
+# Qwen2.5-3B CoT Fine-tuning — Python Dependencies
+# ============================================================
+# Install order matters for Unsloth; follow the README.
+#
+# Quick install (CUDA 12.1, torch 2.3):
+#   pip install -r requirements.txt
+#
+# Colab / Kaggle (torch already installed):
+#   pip install -r requirements.txt --no-deps  # then pip install unsloth separately
+# ============================================================
+
+# ── Core ML ───────────────────────────────────────────────────────────────────
+torch>=2.3.0,<2.5.0
+torchvision>=0.18.0
+
+# ── Unsloth (installs optimised kernels for Qwen2.5) ─────────────────────────
+# On Colab/Kaggle use the one-liner from the README instead of pinning here.
+unsloth>=2024.11.0
+
+# ── HuggingFace stack ─────────────────────────────────────────────────────────
+transformers>=4.46.0,<4.50.0
+datasets>=2.20.0,<3.0.0
+huggingface-hub>=0.25.0,<1.0.0
+tokenizers>=0.20.0
+accelerate>=0.34.0,<1.0.0
+peft>=0.13.0,<1.0.0
+trl>=0.12.0,<1.0.0
+bitsandbytes>=0.44.0
+
+# ── Experiment tracking ────────────────────────────────────────────────────────
+wandb>=0.18.0
+
+# ── Utilities ─────────────────────────────────────────────────────────────────
+PyYAML>=6.0.1
+python-dotenv>=1.0.0
+tqdm>=4.66.0
+numpy>=1.26.0,<2.0.0
+scipy>=1.13.0
+
+# ── Notebook support ──────────────────────────────────────────────────────────
+ipywidgets>=8.1.0
+jupyter>=1.0.0
